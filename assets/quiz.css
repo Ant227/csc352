@@ -81,15 +81,6 @@ body.quizpage { min-height: 100vh; display: flex; flex-direction: column; }
 .toast { position: fixed; left: 50%; top: calc(env(safe-area-inset-top, 0px) + 84px); transform: translateX(-50%); z-index: 30; background: #FF9600; color: #fff; font-weight: 900; padding: 10px 18px; border-radius: 999px; box-shadow: 0 4px 0 #CC7800; display: inline-flex; gap: 8px; align-items: center; pointer-events: none; }
 .toast .ic { font-size: 22px; --ic-tint: rgba(255,255,255,.35); }
 
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .opt.right, :root:not([data-theme="light"]) .qbar.good { background: #14290A; color: #9BE06A; }
-  :root:not([data-theme="light"]) .opt.right kbd, :root:not([data-theme="light"]) .qbar.good .fb p { color: #9BE06A; }
-  :root:not([data-theme="light"]) .opt.wrong, :root:not([data-theme="light"]) .qbar.bad { background: #2E1012; color: #FF8A8A; }
-  :root:not([data-theme="light"]) .opt.wrong kbd, :root:not([data-theme="light"]) .qbar.bad .fb p { color: #FF8A8A; }
-  :root:not([data-theme="light"]) .qbar.good { border-top-color: #14290A; } :root:not([data-theme="light"]) .qbar.bad { border-top-color: #2E1012; }
-  :root:not([data-theme="light"]) .qbar .fb .mark { background: var(--card); }
-  :root:not([data-theme="light"]) .miss .ans { color: #9BE06A; } :root:not([data-theme="light"]) .miss .yours { color: #FF8A8A; }
-}
 :root[data-theme="dark"] .opt.right, :root[data-theme="dark"] .qbar.good { background: #14290A; color: #9BE06A; }
 :root[data-theme="dark"] .opt.right kbd, :root[data-theme="dark"] .qbar.good .fb p { color: #9BE06A; }
 :root[data-theme="dark"] .opt.wrong, :root[data-theme="dark"] .qbar.bad { background: #2E1012; color: #FF8A8A; }

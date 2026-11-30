@@ -28,15 +28,6 @@
   --edge: 4px;
   color-scheme: light;
 }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #0A0A0A; --bg-2: #111111; --card: #141414; --line: #262626; --line-2: #333333;
-    --ink: #EDEDED; --ink-2: #D4D4D4; --soft: #A1A1A1;
-    --red: #FF4B4B; --red-ink: #FF5C5C; --red-edge: #7A0E16; --red-tint: #2A1214;
-    --gold: #FFC800; --gold-edge: #8F6B00; --gold-ink: #FFD84D; --tint: rgba(255, 75, 75, 0.28);
-    color-scheme: dark;
-  }
-}
 :root[data-theme="dark"] {
   --bg: #0A0A0A; --bg-2: #111111; --card: #141414; --line: #262626; --line-2: #333333;
   --ink: #EDEDED; --ink-2: #D4D4D4; --soft: #A1A1A1;
@@ -100,7 +91,6 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .foot .wrap { padding-block: 44px 56px; display: flex; flex-wrap: wrap; gap: 16px 40px; justify-content: space-between; align-items: center; }
 .foot b { font-size: 1.6rem; font-weight: 900; letter-spacing: -0.03em; }
 .foot p { font-weight: 700; opacity: 0.95; max-width: 52ch; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .foot { background: #1A0B0C; border-top: 2px solid #3A1418; } }
 :root[data-theme="dark"] .foot { background: #1A0B0C; border-top: 2px solid #3A1418; }
 
 /* reveal on scroll (one time per section) */
