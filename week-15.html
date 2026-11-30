@@ -113,6 +113,7 @@
 </footer>
 
 <script src="assets/progress.js"></script>
+<script src="assets/stats.js"></script>
 <script>
 (function () {
   var WEEK = "15", VIDS = [{"t": "How to learn with these videos", "d": "Ant's own way to study: watch once, take an exam-worthy quiz, watch again, then quiz again.", "scenes": ["Watch, quiz, watch again, quiz again"], "starts": [0.0], "src": "media/w15/v0.mp4", "src4k": "media4k/w15/v0.mp4", "poster": "media/w15/v0.jpg"}, {"t": "The map, and which lock for which job?", "d": "Exam tomorrow: the four worlds and the points. Matching the need to the tool, symmetric, asymmetric and hybrid, hashes and salted passwords, HMAC vs signatures, certificates and the three states of data, the key lifecycle and where keys live, the crypto policy, the quantum threat and Dr. Niran's laptop.", "scenes": ["Exam tomorrow: four worlds", "Match the need to the tool", "One key, two keys, both", "Fingerprints, salt and seals", "ID cards and the three states", "The key is the treasure", "Policy, quantum, Dr. Niran"], "starts": [0.0, 29.4, 54.53, 86.1, 119.17, 148.07, 179.93], "src": "media/w15/v1.mp4", "src4k": "media4k/w15/v1.mp4", "poster": "media/w15/v1.jpg"}, {"t": "Smoke, fire, and who decides?", "d": "The five words and severity, the SOC and the NIST lifecycle, preparation, the containment dilemma, reopening, the blameless review and evidence, RACI and escalation, crisis communication, the ransom and the PDPA 72 hours.", "scenes": ["Five words, and how bad", "Lifecycle and preparation", "The containment dilemma", "After the fire", "Who decides?", "Say it, pay it, report it"], "starts": [0.0, 33.77, 64.1, 96.17, 128.37, 164.6], "src": "media/w15/v2.mp4", "src4k": "media4k/w15/v2.mp4", "poster": "media/w15/v2.jpg"}, {"t": "How long can the noodle shop survive?", "d": "BCP vs DRP, the BIA vs the risk assessment, the MBCO, the time words and RTO + WRT ≤ MTPD, the calculation with working, dependencies, recovery sites, who declares, failover and failback, and the five tests.", "scenes": ["BCP keeps it running, DRP brings it back", "Start from the business", "The time words and the rule", "The calculation, and the gas", "A second kitchen", "Does the plan really work?"], "starts": [0.0, 32.1, 63.17, 94.33, 129.27, 160.17], "src": "media/w15/v3.mp4", "src4k": "media4k/w15/v3.mp4", "poster": "media/w15/v3.jpg"}, {"t": "Legal is only the minimum, and the rules for tomorrow", "d": "The law is the minimum, the four Thai laws and liability, due diligence vs due care, the three ethical lenses, the (ISC)² canons, authorization, disclosure and the escalation ladder, the stakeholder matrix, and Ajarn's answer rules for tomorrow.", "scenes": ["Legal is the minimum", "Four laws, and due care", "Is it right? Three lenses", "What we owe as professionals", "Who's missing from the room?", "The rules for tomorrow"], "starts": [0.0, 30.2, 65.23, 98.2, 132.67, 156.93], "src": "media/w15/v4.mp4", "src4k": "media4k/w15/v4.mp4", "poster": "media/w15/v4.jpg"}];
@@ -180,6 +181,8 @@
     var d = VIDS[cur], k = 0; d.starts.forEach(function (x, j) { if (s >= x - 0.05) k = j; });
     document.querySelectorAll("#scenes button").forEach(function (b, j) { b.classList.toggle("on", j === k); });
   }
+  var started = {};   /* count each part once per visit when it starts playing (anonymous, public site only) */
+  function countStart(k) { if (started[k]) return; started[k] = true; csc352Count("video-w" + WEEK + "-part" + (k + 1), "Week " + WEEK + " · Part " + (k + 1) + " started"); }
   function markSeen(k) { var s = seen(), r = round(); if (s[r].indexOf(k) < 0) { s[r].push(k); saveSeen(s); update(); } }
 
   /* go to part k, s seconds in, with the current source */
@@ -244,6 +247,7 @@
     if (mode() !== "yt" || !ytOk) return;
     var t = ytp.getCurrentTime() || 0, k = partAt(t), p = YT_DATA.parts[k];
     showInfo(k); markScene(t - p.start - p.off);
+    if (ytp.getPlayerState() === 1) countStart(k);
     if (ytp.getPlayerState() === 1 && lastT < p.end - 1.5 && t >= p.end - 1.5 && t - lastT < 3) markSeen(k);
     lastT = t;
   }
@@ -262,6 +266,7 @@
   });
   list.forEach(function (b, k) { b.addEventListener("click", function () { go(k, 0, true); }); });
   v.addEventListener("timeupdate", function () { markScene(v.currentTime); });
+  v.addEventListener("play", function () { countStart(cur); });
   v.addEventListener("ended", function () { markSeen(cur); if (cur + 1 < VIDS.length) go(cur + 1, 0, true); });
   document.getElementById("markall").addEventListener("click", function () {
     var s = seen(), r = round(); s[r] = VIDS.map(function (_, k) { return k; }); saveSeen(s); update();

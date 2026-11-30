@@ -114,6 +114,7 @@
 </footer>
 
 <script src="assets/progress.js"></script>
+<script src="assets/stats.js"></script>
 <script>
 (function () {
   var WEEK = "13", VIDS = [{"t": "The kitchen is under water", "d": "Event, incident and disaster, business continuity management (ISO 22301), the four plans and who owns them, how they run on the timeline, and the hospital EHR example.", "scenes": ["Down for days", "Event, incident, disaster", "Business continuity management", "Four plans, four jobs", "On the timeline + the hospital", "Memory picture"], "starts": [0.0, 27.6, 50.4, 75.23, 103.2, 133.6], "src": "media/w13/v1.mp4", "src4k": "media4k/w13/v1.mp4", "poster": "media/w13/v1.jpg"}, {"t": "How long can we survive?", "d": "The business impact analysis and how it differs from a risk assessment, MTPD and MBCO, RTO, RPO and the new WRT, and the rule RTO + WRT ≤ MTPD.", "scenes": ["What a BIA is", "MTPD and MBCO", "RTO, RPO and WRT", "The rule", "Memory picture"], "starts": [0.0, 28.27, 55.9, 83.13, 109.43], "src": "media/w13/v2.mp4", "src4k": "media4k/w13/v2.mp4", "poster": "media/w13/v2.jpg"}, {"t": "What does an hour cost?", "d": "The five types of impact, BaanBook's 36,000 baht an hour, from the management limit to MTPD, RTO and RPO, recovery tiers, and the dependency check.", "scenes": ["Five types of impact", "36,000 an hour", "From the loss to the targets", "Tiers and timing", "Dependencies"], "starts": [0.0, 28.13, 53.43, 79.03, 102.63], "src": "media/w13/v3.mp4", "src4k": "media4k/w13/v3.mp4", "poster": "media/w13/v3.jpg"}, {"t": "A second kitchen", "d": "The four areas of recovery strategy, hot, warm, cold and mobile sites, reciprocal agreements, the lowest total cost, cloud DR, and two answers for every tier.", "scenes": ["People, places, technology, suppliers", "Hot, warm, cold", "The truck and the friend next door", "Lowest total cost + the cloud", "Two answers per tier"], "starts": [0.0, 27.23, 56.6, 76.77, 105.53], "src": "media/w13/v4.mp4", "src4k": "media4k/w13/v4.mp4", "poster": "media/w13/v4.jpg"}, {"t": "Does the plan really work?", "d": "Who declares a disaster, the BC/DR team and one voice, failback, the five types of plan test, keeping the plan alive, and the Thai rules.", "scenes": ["Who says move to the truck?", "The team, and one voice", "Going back: failback", "Five tests", "Keep it alive"], "starts": [0.0, 27.7, 52.6, 72.2, 103.63], "src": "media/w13/v5.mp4", "src4k": "media4k/w13/v5.mp4", "poster": "media/w13/v5.jpg"}];
@@ -181,6 +182,8 @@
     var d = VIDS[cur], k = 0; d.starts.forEach(function (x, j) { if (s >= x - 0.05) k = j; });
     document.querySelectorAll("#scenes button").forEach(function (b, j) { b.classList.toggle("on", j === k); });
   }
+  var started = {};   /* count each part once per visit when it starts playing (anonymous, public site only) */
+  function countStart(k) { if (started[k]) return; started[k] = true; csc352Count("video-w" + WEEK + "-part" + (k + 1), "Week " + WEEK + " · Part " + (k + 1) + " started"); }
   function markSeen(k) { var s = seen(), r = round(); if (s[r].indexOf(k) < 0) { s[r].push(k); saveSeen(s); update(); } }
 
   /* go to part k, s seconds in, with the current source */
@@ -245,6 +248,7 @@
     if (mode() !== "yt" || !ytOk) return;
     var t = ytp.getCurrentTime() || 0, k = partAt(t), p = YT_DATA.parts[k];
     showInfo(k); markScene(t - p.start - p.off);
+    if (ytp.getPlayerState() === 1) countStart(k);
     if (ytp.getPlayerState() === 1 && lastT < p.end - 1.5 && t >= p.end - 1.5 && t - lastT < 3) markSeen(k);
     lastT = t;
   }
@@ -263,6 +267,7 @@
   });
   list.forEach(function (b, k) { b.addEventListener("click", function () { go(k, 0, true); }); });
   v.addEventListener("timeupdate", function () { markScene(v.currentTime); });
+  v.addEventListener("play", function () { countStart(cur); });
   v.addEventListener("ended", function () { markSeen(cur); if (cur + 1 < VIDS.length) go(cur + 1, 0, true); });
   document.getElementById("markall").addEventListener("click", function () {
     var s = seen(), r = round(); s[r] = VIDS.map(function (_, k) { return k; }); saveSeen(s); update();

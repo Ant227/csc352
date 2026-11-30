@@ -112,6 +112,7 @@
 </footer>
 
 <script src="assets/progress.js"></script>
+<script src="assets/stats.js"></script>
 <script>
 (function () {
   var WEEK = "14", VIDS = [{"t": "Whose key is it?", "d": "One decision, four lenses. The four Thai laws (two protect the system, two protect the people), \"without authorization\", the 90-day logs, critical infrastructure, the PDPA's 72 hours, scams and 1441, due diligence vs due care, and the four issue-spotting questions.", "scenes": ["One decision, four lenses", "Three stories, four laws", "Without authorization", "Critical systems + the 72 hours", "Scams, and due care", "Four questions"], "starts": [0.0, 29.27, 55.27, 80.83, 109.63, 140.87], "src": "media/w14/v1.mp4", "src4k": "media4k/w14/v1.mp4", "poster": "media/w14/v1.jpg"}, {"t": "Legal, but is it right?", "d": "Legal is not the same as ethical, the three ethical lenses on the ransom (consequences, duties and rights, character), why two answers can both be right, and the staff-monitoring case.", "scenes": ["Legal is not ethical", "The consequences lens", "Duties, and character", "Two answers can both be right", "Watching the staff"], "starts": [0.0, 31.4, 50.27, 73.6, 88.9], "src": "media/w14/v2.mp4", "src4k": "media4k/w14/v2.mp4", "poster": "media/w14/v2.jpg"}, {"t": "The locksmith's job", "d": "The (ISC)² canons in order, attacker vs pen tester and the rules of engagement, responsible disclosure (coordinated, full, extortion), and the escalation ladder when the boss says keep it quiet.", "scenes": ["A code for people with keys", "Same picks, different permission", "Found a flaw? Disclose responsibly", "When the boss says keep it quiet", "Memory picture"], "starts": [0.0, 31.07, 56.53, 85.9, 112.57], "src": "media/w14/v3.mp4", "src4k": "media4k/w14/v3.mp4", "poster": "media/w14/v3.jpg"}, {"t": "Who else gets hurt?", "d": "Surveillance and privacy, vulnerable people and AI voices, the stakeholder matrix, who is missing from the room, and all four lenses on one decision.", "scenes": ["Surveillance and privacy", "Auntie Noi and the AI voice", "The stakeholder matrix", "Who is missing + all four lenses", "Memory picture"], "starts": [0.0, 22.2, 49.0, 75.9, 103.2], "src": "media/w14/v4.mp4", "src4k": "media4k/w14/v4.mp4", "poster": "media/w14/v4.jpg"}];
@@ -179,6 +180,8 @@
     var d = VIDS[cur], k = 0; d.starts.forEach(function (x, j) { if (s >= x - 0.05) k = j; });
     document.querySelectorAll("#scenes button").forEach(function (b, j) { b.classList.toggle("on", j === k); });
   }
+  var started = {};   /* count each part once per visit when it starts playing (anonymous, public site only) */
+  function countStart(k) { if (started[k]) return; started[k] = true; csc352Count("video-w" + WEEK + "-part" + (k + 1), "Week " + WEEK + " · Part " + (k + 1) + " started"); }
   function markSeen(k) { var s = seen(), r = round(); if (s[r].indexOf(k) < 0) { s[r].push(k); saveSeen(s); update(); } }
 
   /* go to part k, s seconds in, with the current source */
@@ -243,6 +246,7 @@
     if (mode() !== "yt" || !ytOk) return;
     var t = ytp.getCurrentTime() || 0, k = partAt(t), p = YT_DATA.parts[k];
     showInfo(k); markScene(t - p.start - p.off);
+    if (ytp.getPlayerState() === 1) countStart(k);
     if (ytp.getPlayerState() === 1 && lastT < p.end - 1.5 && t >= p.end - 1.5 && t - lastT < 3) markSeen(k);
     lastT = t;
   }
@@ -261,6 +265,7 @@
   });
   list.forEach(function (b, k) { b.addEventListener("click", function () { go(k, 0, true); }); });
   v.addEventListener("timeupdate", function () { markScene(v.currentTime); });
+  v.addEventListener("play", function () { countStart(cur); });
   v.addEventListener("ended", function () { markSeen(cur); if (cur + 1 < VIDS.length) go(cur + 1, 0, true); });
   document.getElementById("markall").addEventListener("click", function () {
     var s = seen(), r = round(); s[r] = VIDS.map(function (_, k) { return k; }); saveSeen(s); update();

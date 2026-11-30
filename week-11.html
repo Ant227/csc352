@@ -116,6 +116,7 @@
 </footer>
 
 <script src="assets/progress.js"></script>
+<script src="assets/stats.js"></script>
 <script>
 (function () {
   var WEEK = "11", VIDS = [{"t": "Locks and one shared key", "d": "At the post office: Dr. Niran's laptop, the four worries, the lock design versus the key, the shared lockbox (AES), and why mailing the key is the hard part.", "scenes": ["Dr. Niran's laptop in a taxi", "The post office and four worries", "Four words and Kerckhoffs", "The shared lockbox: AES and brute force", "Mailing the key"], "starts": [0.0, 29.33, 57.7, 88.87, 124.03], "src": "media/w11/v1.mp4", "src4k": "media4k/w11/v1.mp4", "poster": "media/w11/v1.jpg"}, {"t": "Open padlocks for strangers", "d": "Mint hands out open padlocks (public key) and keeps the only key (private key); RSA versus ECC; the two kinds side by side; and hybrid encryption.", "scenes": ["Mint's bag of open padlocks", "Public key and private key", "RSA and ECC", "Symmetric vs asymmetric", "Hybrid encryption"], "starts": [0.0, 22.87, 45.1, 78.83, 106.4], "src": "media/w11/v2.mp4", "src4k": "media4k/w11/v2.mp4", "poster": "media/w11/v2.jpg"}, {"t": "Fingerprints and seals", "d": "The post office's fingerprint machine (hash), retired machines, salted slow password fingerprints, the shared stamp (HMAC) and your own wax seal (digital signature).", "scenes": ["The fingerprint machine", "One sock, a new fingerprint", "Retired machines, and a red flag", "Storing passwords the right way", "HMAC: the shared secret stamp", "The wax seal"], "starts": [0.0, 25.3, 50.2, 73.4, 103.43, 128.27], "src": "media/w11/v3.mp4", "src4k": "media4k/w11/v3.mp4", "poster": "media/w11/v3.jpg"}, {"t": "ID cards at the counter", "d": "The padlock swap (man-in-the-middle), certificates as ID cards, the chain of trust, TLS in four steps, the mail van (VPN) and Dr. Niran's laptop.", "scenes": ["The padlock swap", "The certificate: an ID card", "Chain of trust and what goes wrong", "TLS: four steps at the counter", "VPN, disk encryption"], "starts": [0.0, 22.63, 47.07, 78.33, 108.73], "src": "media/w11/v4.mp4", "src4k": "media4k/w11/v4.mp4", "poster": "media/w11/v4.jpg"}, {"t": "The key room", "d": "The best safe with the key taped to the door, a key's life from cutting to melting, where keys should live, and the controls that guard them.", "scenes": ["The key taped to the door", "A key's life", "Where keys live", "Two people to open"], "starts": [0.0, 23.9, 48.07, 78.6], "src": "media/w11/v5.mp4", "src4k": "media4k/w11/v5.mp4", "poster": "media/w11/v5.jpg"}, {"t": "The rulebook and the quantum machine", "d": "The cryptography policy, retiring old locks, the quantum threat and post-quantum standards, the law, and the end of Dr. Niran's case.", "scenes": ["The rulebook", "Retiring old locks", "The quantum machine", "Post-quantum, the law + Dr. Niran"], "starts": [0.0, 30.03, 57.17, 87.53], "src": "media/w11/v6.mp4", "src4k": "media4k/w11/v6.mp4", "poster": "media/w11/v6.jpg"}];
@@ -183,6 +184,8 @@
     var d = VIDS[cur], k = 0; d.starts.forEach(function (x, j) { if (s >= x - 0.05) k = j; });
     document.querySelectorAll("#scenes button").forEach(function (b, j) { b.classList.toggle("on", j === k); });
   }
+  var started = {};   /* count each part once per visit when it starts playing (anonymous, public site only) */
+  function countStart(k) { if (started[k]) return; started[k] = true; csc352Count("video-w" + WEEK + "-part" + (k + 1), "Week " + WEEK + " · Part " + (k + 1) + " started"); }
   function markSeen(k) { var s = seen(), r = round(); if (s[r].indexOf(k) < 0) { s[r].push(k); saveSeen(s); update(); } }
 
   /* go to part k, s seconds in, with the current source */
@@ -247,6 +250,7 @@
     if (mode() !== "yt" || !ytOk) return;
     var t = ytp.getCurrentTime() || 0, k = partAt(t), p = YT_DATA.parts[k];
     showInfo(k); markScene(t - p.start - p.off);
+    if (ytp.getPlayerState() === 1) countStart(k);
     if (ytp.getPlayerState() === 1 && lastT < p.end - 1.5 && t >= p.end - 1.5 && t - lastT < 3) markSeen(k);
     lastT = t;
   }
@@ -265,6 +269,7 @@
   });
   list.forEach(function (b, k) { b.addEventListener("click", function () { go(k, 0, true); }); });
   v.addEventListener("timeupdate", function () { markScene(v.currentTime); });
+  v.addEventListener("play", function () { countStart(cur); });
   v.addEventListener("ended", function () { markSeen(cur); if (cur + 1 < VIDS.length) go(cur + 1, 0, true); });
   document.getElementById("markall").addEventListener("click", function () {
     var s = seen(), r = round(); s[r] = VIDS.map(function (_, k) { return k; }); saveSeen(s); update();

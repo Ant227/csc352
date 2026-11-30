@@ -116,6 +116,7 @@
 </footer>
 
 <script src="assets/progress.js"></script>
+<script src="assets/stats.js"></script>
 <script>
 (function () {
   var WEEK = "12", VIDS = [{"t": "Smoke, alarm, fire", "d": "The 10:15 call from the SOC, the fire ladder, the five words (event, alert, incident, breach, crisis), how bad it is (P1 to P4), and why it is a manager's job.", "scenes": ["The ten-fifteen call", "The fire ladder", "Event, alert, incident", "Breach and crisis", "How bad is it? P1 to P4", "A manager's job"], "starts": [0.0, 31.5, 56.03, 88.87, 120.6, 154.23], "src": "media/w12/v1.mp4", "src4k": "media4k/w12/v1.mp4", "poster": "media/w12/v1.jpg"}, {"t": "Before the smoke", "d": "The SOC handover, the incident response frameworks (NIST, PICERL, ISO 27035, CSF 2.0), and the six building blocks of preparation.", "scenes": ["The handover", "Many maps, one story", "Policy, plan and playbooks", "Contacts, tools and drills", "Decided weeks ago"], "starts": [0.0, 26.9, 61.57, 95.37, 123.27], "src": "media/w12/v2.mp4", "src4k": "media4k/w12/v2.mp4", "poster": "media/w12/v2.jpg"}, {"t": "The first hour", "d": "The IR Lead's four questions, the incident log, short-term and long-term containment, the containment dilemma and MediCare's first half hour.", "scenes": ["Four questions", "The incident log", "Stop the spread", "The containment dilemma", "MediCare's first half hour"], "starts": [0.0, 23.5, 53.63, 83.47, 114.57], "src": "media/w12/v3.mp4", "src4k": "media4k/w12/v3.mp4", "poster": "media/w12/v3.jpg"}, {"t": "After the fire", "d": "Eradication and recovery, who reopens the EMR, the blameless lessons-learned meeting, and evidence with chain of custody.", "scenes": ["Spark, embers, rebuild, watch", "Who reopens?", "A blameless meeting", "Evidence in a signed bag"], "starts": [0.0, 28.2, 54.7, 78.03], "src": "media/w12/v4.mp4", "src4k": "media4k/w12/v4.mp4", "poster": "media/w12/v4.jpg"}, {"t": "Who decides?", "d": "RACI and MediCare's big decisions, the data leak playbook and escalation triggers, when an incident becomes a crisis, and the two teams.", "scenes": ["Four letters", "IT is never the A", "One trigger is enough", "Two teams", "Tuesday 16:15"], "starts": [0.0, 28.43, 60.3, 87.6, 114.93], "src": "media/w12/v5.mp4", "src4k": "media4k/w12/v5.mp4", "poster": "media/w12/v5.jpg"}, {"t": "Say it, pay it, report it", "d": "Crisis communication and the holding statement, the ransom decision from four angles, PDPA's 72 hours and the Cybersecurity Act, and MediCare's ending.", "scenes": ["Four principles", "The holding statement", "To pay or not to pay", "Who must we tell", "MediCare's ending"], "starts": [0.0, 31.33, 57.5, 84.63, 110.57], "src": "media/w12/v6.mp4", "src4k": "media4k/w12/v6.mp4", "poster": "media/w12/v6.jpg"}];
@@ -183,6 +184,8 @@
     var d = VIDS[cur], k = 0; d.starts.forEach(function (x, j) { if (s >= x - 0.05) k = j; });
     document.querySelectorAll("#scenes button").forEach(function (b, j) { b.classList.toggle("on", j === k); });
   }
+  var started = {};   /* count each part once per visit when it starts playing (anonymous, public site only) */
+  function countStart(k) { if (started[k]) return; started[k] = true; csc352Count("video-w" + WEEK + "-part" + (k + 1), "Week " + WEEK + " · Part " + (k + 1) + " started"); }
   function markSeen(k) { var s = seen(), r = round(); if (s[r].indexOf(k) < 0) { s[r].push(k); saveSeen(s); update(); } }
 
   /* go to part k, s seconds in, with the current source */
@@ -247,6 +250,7 @@
     if (mode() !== "yt" || !ytOk) return;
     var t = ytp.getCurrentTime() || 0, k = partAt(t), p = YT_DATA.parts[k];
     showInfo(k); markScene(t - p.start - p.off);
+    if (ytp.getPlayerState() === 1) countStart(k);
     if (ytp.getPlayerState() === 1 && lastT < p.end - 1.5 && t >= p.end - 1.5 && t - lastT < 3) markSeen(k);
     lastT = t;
   }
@@ -265,6 +269,7 @@
   });
   list.forEach(function (b, k) { b.addEventListener("click", function () { go(k, 0, true); }); });
   v.addEventListener("timeupdate", function () { markScene(v.currentTime); });
+  v.addEventListener("play", function () { countStart(cur); });
   v.addEventListener("ended", function () { markSeen(cur); if (cur + 1 < VIDS.length) go(cur + 1, 0, true); });
   document.getElementById("markall").addEventListener("click", function () {
     var s = seen(), r = round(); s[r] = VIDS.map(function (_, k) { return k; }); saveSeen(s); update();
