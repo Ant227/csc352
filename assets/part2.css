@@ -1,0 +1,54 @@
+/* CSC352 · Part 2 practice page (30 short answers + 5 case studies). Same Duolingo-in-red language as the week pages:
+   pressable cards, one red accent, chunky type; each answer hides behind a "Show answer" button so you try first. */
+
+.rules { margin-top: 22px; padding: 18px 22px; border-color: var(--red-tint); box-shadow: 0 var(--edge) 0 var(--red-tint); }
+.rules small, .tag, .facts small { display: block; font-size: .78rem; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; color: var(--red-ink); }
+.rules ol { margin: 8px 0 0; padding-left: 1.3em; display: grid; gap: 4px; }
+.rules b, .q b, .facts b { color: var(--ink); font-weight: 800; }
+
+.p2bar { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 72px); z-index: 10; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;
+  margin: 26px 0 8px; padding: 10px 0; background: color-mix(in srgb, var(--bg) 94%, transparent); backdrop-filter: blur(8px); }
+.tabs { display: inline-flex; gap: 6px; padding: 5px; border: 2px solid var(--line); border-radius: 18px; background: var(--bg-2); }
+.tabs button { font: inherit; font-size: .85rem; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: var(--soft); background: none; border: 0; border-radius: 13px; padding: 10px 16px; min-height: 44px; cursor: pointer; }
+.tabs button:hover { color: var(--ink); }
+.tabs button[aria-selected="true"] { background: var(--card); color: var(--red-ink); box-shadow: 0 3px 0 var(--line-2); }
+.acts { display: flex; gap: 10px; flex-wrap: wrap; }
+.acts .btn { min-height: 46px; padding: 0 18px; font-size: .82rem; }
+
+.tier { margin: 34px 0 6px; display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; font-size: clamp(1.5rem, 1.1rem + 1.4vw, 2rem); }
+.tier small { font-size: .85rem; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; color: var(--red-ink); }
+.tierp, .lead { color: var(--soft); max-width: 70ch; }
+.lead { margin-top: 26px; }
+
+.qs { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 16px; }
+.q { padding: 16px 20px 18px; display: grid; gap: 10px; transition: border-color 150ms ease-out, box-shadow 150ms ease-out; }
+.q.open { border-color: var(--red-tint); box-shadow: 0 var(--edge) 0 var(--red-tint); }
+.qt { color: var(--ink); font-weight: 700; }
+.reveal { justify-self: start; min-height: 44px; padding: 0 18px; font-size: .8rem; }
+.reveal .ic { font-size: 18px; transition: transform 150ms ease-out; }
+.reveal[aria-expanded="true"] .ic { transform: rotate(90deg); }
+.ans { border-left: 4px solid var(--red); background: var(--bg-2); border-radius: 0 14px 14px 0; padding: 12px 16px; line-height: 1.6; }
+.ans[hidden] { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .ans:not([hidden]) { animation: pop 220ms cubic-bezier(.2, .8, .2, 1); }
+  @keyframes pop { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+}
+
+.case { margin-top: 26px; padding: 20px clamp(16px, 3vw, 26px) 24px; }
+.case > small { font-size: .78rem; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; color: var(--red-ink); }
+.case h2 { font-size: clamp(1.4rem, 1.1rem + 1.2vw, 1.9rem); margin-top: 4px; }
+.case .why { color: var(--soft); margin-top: 6px; font-style: italic; }
+.facts { margin-top: 16px; padding: 14px 18px; border: 2px dashed var(--line-2); border-radius: 16px; display: grid; gap: 8px; }
+.case .qs { gap: 12px; }
+.case .q { box-shadow: none; }
+.case .q.open { box-shadow: none; }
+
+.honest { margin-top: 40px; font-size: .9rem; color: var(--soft); max-width: 75ch; }
+
+@media (max-width: 640px) {
+  .p2bar { position: static; }
+  .tabs { width: 100%; }
+  .tabs button { flex: 1; padding: 10px 8px; font-size: .78rem; }
+  .acts { width: 100%; }
+  .acts .btn { flex: 1; }
+}
