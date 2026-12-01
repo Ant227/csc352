@@ -121,7 +121,7 @@
   .art .ant { animation: bob 4s ease-in-out infinite; transform-origin: 50% 100%; }
   .path.in .node { animation: nodepop 520ms cubic-bezier(.2, 1.4, .4, 1) both; }
   .path.in .node:nth-child(2) { animation-delay: 110ms; } .path.in .node:nth-child(3) { animation-delay: 220ms; }
-  .path.in .node:nth-child(4) { animation-delay: 330ms; } .path.in .node:nth-child(5) { animation-delay: 440ms; }
+  .path.in .node:nth-child(4) { animation-delay: 330ms; } .path.in .node:nth-child(5) { animation-delay: 440ms; } .path.in .node:nth-child(6) { animation-delay: 550ms; }
   @keyframes nodepop { from { transform: translateX(var(--x, 0)) scale(.72); } to { transform: translateX(var(--x, 0)) scale(1); } }
   .node.now .ring { animation: ring 1.8s ease-out infinite; }
   .node.now .tip { animation: tip 1.6s ease-in-out infinite; }
@@ -183,6 +183,7 @@
       <p>Short videos, exam-worthy quizzes and guides for CSC352, Weeks 11 to 15. Learn it with Professor Ant and his student.</p>
       <div class="ctas">
         <a class="btn" href="week-15.html">Start with the revision</a>
+        <a class="btn ghost" href="part2.html"><svg class="ic" aria-hidden="true"><use href="#i-target"/></svg>Part 2 practice</a>
         <a class="btn ghost" href="#path">Choose a week</a>
       </div>
       <span class="exam" id="exam" hidden><svg class="ic" aria-hidden="true"><use href="#i-calendar"/></svg>Final exam · Tue 1 Dec · 9:30</span>
@@ -227,7 +228,7 @@
     </div>
     <div class="txt">
       <h2 id="f2">made for the exam.</h2>
-      <p>Every week has a bank of 50 questions written like Ajarn's exam. Each try picks 25 of them, mixed across all the videos, with a short "why" after each answer. Week 15 adds a 43-question practice exam, just like Part 1.</p>
+      <p>Every week has a bank of 50 questions written like Ajarn's exam. Each try picks 25 of them, mixed across all the videos, with a short "why" after each answer. Week 15 adds a 43-question practice exam, just like Part 1, and <a href="part2.html">Part 2 practice</a>: the 30 most likely short answers and 5 case studies.</p>
       <p>Each week also happens in its own little world, from a post office to a noodle shop in the flood, so the ideas stick.</p>
     </div>
   </section>
@@ -259,6 +260,10 @@
 <li class="node" data-week="15" style="--x: 0px">
   <a class="orb" href="week-15.html" aria-label="Week 15, Final revision"><svg class="ic" aria-hidden="true"><use href="#i-trophy"/></svg><span class="ring" aria-hidden="true"></span><span class="tip" hidden>Start</span></a>
   <a class="lab" href="week-15.html" tabindex="-1"><b><small>Week 15</small>Final revision</b><span>All four weeks in 14 min · practice exam</span><span class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="st">Not started</span></a>
+</li>
+<li class="node extra" style="--x: -84px">
+  <a class="orb" href="part2.html" aria-label="Part 2 practice, short answers and case studies"><svg class="ic" aria-hidden="true"><use href="#i-target"/></svg><span class="ring" aria-hidden="true"></span></a>
+  <a class="lab" href="part2.html" tabindex="-1"><b><small>Exam Part 2</small>Short answers + cases</b><span>30 short answers · 5 case studies · tap to check</span></a>
 </li>
         </ol>
         <img class="guide" src="img/ants/prof-point.webp" width="473" height="720" alt="" aria-hidden="true">
@@ -292,7 +297,7 @@
   if (Date.now() < Date.parse("2026-12-01T11:30:00+07:00")) document.getElementById("exam").hidden = false;
 
   /* the path: done = all four steps; "now" = the first week not done */
-  var nodes = document.querySelectorAll(".node"), nowSet = false;
+  var nodes = document.querySelectorAll(".node[data-week]"), nowSet = false;
   nodes.forEach(function (n) {
     var p = CSC352.get(n.dataset.week), s = CSC352.steps(p), done = s.every(Boolean);
     n.querySelectorAll(".dots i").forEach(function (d, i) { d.classList.toggle("on", s[i]); });
